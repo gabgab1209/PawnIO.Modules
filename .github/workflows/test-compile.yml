@@ -1,0 +1,28 @@
+name: test-compile
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: oraclelinux:9
+    steps:
+      - name: Install git
+        run: dnf install -yq git
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pawn
+        run: dnf install -yq _pawn/pawn-*.x86_64.rpm
+
+      - name: Compile ThinkPadECMMIO
+        run: pawncc ThinkPadECMMIO.p '-iinclude' '-C64' '-;+' '-(+' '-p'
+
+      - name: Upload module
+        uses: actions/upload-artifact@v4
+        with:
+          name: thinkpad-ec-mmio
+          path: ThinkPadECMMIO.amx
